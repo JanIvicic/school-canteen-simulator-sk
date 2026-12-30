@@ -1,73 +1,73 @@
-# Simulátor školskej jedálne
+# School Canteen Simulator
 
-Vzdelávacia webová hra v slovenčine, v ktorej si hráč zostaví jedálny lístok na päť pracovných dní a zistí, či spĺňa vybrané pravidlá školského stravovania. Hra ukazuje, že plánovanie jedálneho lístka znamená hľadať rovnováhu medzi obľúbenými jedlami a praktickými požiadavkami.
+An educational web game in Slovak where players plan a school lunch menu for five working days and see whether it meets selected school catering requirements. The game demonstrates how menu planning involves balancing popular choices with practical requirements.
 
-Hra vychádza z **Materiálno-spotrebných noriem a receptúr pre školské stravovanie (revízia 2024)** Ministerstva školstva, výskumu, vývoja a mládeže SR. Používa iba výber noriem; výsledok preto nie je odborným posúdením skutočného jedálneho lístka.
+The game is based on the **Material Consumption Standards and Recipes for School Catering (2024 revision)** published by the Ministry of Education, Research, Development and Youth of the Slovak Republic. It uses only a selection of the standards, so its result is not a professional assessment of a real school menu.
 
-## Spustenie lokálne
+## Run locally
 
-Projekt je statická webová aplikácia bez build kroku. Na správne načítanie JavaScript modulov ju spusti cez lokálny HTTP server (nie priamym otvorením HTML súboru):
+This is a static web application with no build step. Serve it over a local HTTP server so that JavaScript modules load correctly; do not open the HTML file directly:
 
 ```powershell
 py -m http.server 8000 --directory public
 ```
 
-Potom otvor <http://localhost:8000>. Na hranie sa odporúča zariadenie otočené na šírku. Hra funguje bez prihlasovania; ukladanie výsledkov do Firestore závisí od dostupnej konfigurácie a pravidiel Firebase.
+Then open <http://localhost:8000>. The game is best played in landscape orientation. It can be played without signing in; saving results to Firestore depends on the available Firebase configuration and security rules.
 
-## Ako hra funguje
+## How the game works
 
-1. Hráč si vyberá polievku, hlavné jedlo a nápoj pre každý pracovný deň.
-2. Výbery sa počas hry ukladajú do `localStorage` prehliadača.
-3. Stránka `public/game/08-checking.html` vyhodnotí jedálny lístok podľa pravidiel definovaných v JavaScripte.
-4. `public/game/09-result.html` zobrazí výsledok a pokúsi sa ho uložiť do kolekcie Firestore `gameResults`.
+1. The player chooses a soup, main course, and drink for each working day.
+2. Selections are stored in the browser's `localStorage` during the game.
+3. `public/game/08-checking.html` evaluates the menu against rules defined in JavaScript.
+4. `public/game/09-result.html` displays the result and attempts to save it to the Firestore `gameResults` collection.
 
-## Štruktúra projektu
+## Project structure
 
 ```text
-public/                  Používateľské rozhranie a hra
-  index.html             Úvodná stránka
-  about.html             Informácie o hre a jej vzdelávacom kontexte
-  style.css              Spoločné štýly
-  game/                  Kroky hry, kontrola noriem a výsledky
-    firebase.js          Inicializácia Firebase Web SDK
-    gameResults.js       Ukladanie výsledku hry do Firestore
-functions/               Firebase Cloud Functions (momentálne štartovacia šablóna)
-dataconnect/             Firebase Data Connect schéma, ukážkové query a seed dáta
-firebase.json            Firebase Hosting, Firestore a emulátory
-firestore.rules          Pravidlá prístupu ku Cloud Firestore
-firestore.indexes.json   Indexy Firestore
+public/                  User interface and game
+  index.html             Landing page
+  about.html             Game background and educational context
+  style.css              Shared styles
+  game/                  Game steps, standards check, and results
+    firebase.js          Firebase Web SDK initialization
+    gameResults.js       Save game results to Firestore
+functions/               Firebase Cloud Functions (starter template for now)
+dataconnect/             Firebase Data Connect schema, sample queries, and seed data
+firebase.json            Firebase Hosting, Firestore, and emulator configuration
+firestore.rules          Cloud Firestore access rules
+firestore.indexes.json   Firestore indexes
 ```
 
-Hra v prehliadači používa Firestore cez `public/game/firebase.js`. `dataconnect/` obsahuje samostatnú schému a príklady; aktuálny herný tok ich nepoužíva.
+The game uses Firestore from the browser through `public/game/firebase.js`. `dataconnect/` contains a separate schema and examples; the current game flow does not use them.
 
-## Úpravy na vzdelávacie účely
+## Adapt it for educational use
 
-- **Texty a obrazovky:** uprav HTML súbory v `public/`.
-- **Vzhľad:** spoločné štýly sú v `public/style.css`; niektoré stránky majú aj vlastné vložené štýly.
-- **Ponuka jedál a pravidlá:** pozri `public/game/03-soup.html`, `04-main-course.html`, `05-drink.html` a najmä `08-checking.html`.
-- **Výsledná obrazovka a ukladanie:** `public/game/09-result.html` a `public/game/gameResults.js`.
+- **Text and screens:** edit the HTML files in `public/`.
+- **Appearance:** shared styles are in `public/style.css`; some pages also contain their own inline styles.
+- **Meal choices and rules:** see `public/game/03-soup.html`, `04-main-course.html`, `05-drink.html`, and especially `08-checking.html`.
+- **Results and saving:** see `public/game/09-result.html` and `public/game/gameResults.js`.
 
-Po úprave obnov stránku v prehliadači. Pri zmene pravidiel jasne označ, ktoré požiadavky sú v simulácii zjednodušené, a over ich voči aktuálnym oficiálnym materiálom.
+Refresh the page after making changes. When updating rules, clearly identify any requirements simplified by the simulation and verify them against current official materials.
 
-## Firebase a nasadenie
+## Firebase and deployment
 
-Firebase CLI musí byť nainštalované a prihlásené. Pred nasadením si nastav vlastný Firebase projekt v `.firebaserc` a podľa potreby uprav konfiguráciu v `public/game/firebase.js`. Potom možno Hosting nasadiť príkazom:
+Install and sign in to the Firebase CLI. Before deploying, configure your own Firebase project in `.firebaserc` and, if needed, update the configuration in `public/game/firebase.js`. You can then deploy Hosting with:
 
 ```powershell
 firebase deploy --only hosting
 ```
 
-**Pred použitím Firebase alebo nasadením skontroluj konfiguráciu a bezpečnosť:**
+**Review the configuration and security before using Firebase or deploying:**
 
-- `firestore.rules` v tomto repozitári povoľujú čítanie aj zápis iba do **11. mája 2026**. Tento dátum už uplynul, takže Firestore požiadavky podľa týchto pravidiel budú zamietnuté. Nenahrádzaj ich verejným neobmedzeným prístupom; nastav pravidlá vhodné pre svoj projekt.
-- `firebase.json` obsahuje rewrite všetkých požiadaviek (`"**"`) na `/404.html`. Pred nasadením over, či je to zamýšľané; v opačnom prípade pravidlo odstráň alebo uprav, inak sa môžu aj existujúce stránky zobrazovať ako stránka 404.
-- Firebase konfigurácia vo webovom klientovi identifikuje projekt, nie je náhradou za bezpečnostné pravidlá. Do repozitára nevkladaj súkromné kľúče ani prihlasovacie údaje.
-- Pri práci s výsledkami žiakov používaj iba údaje, na ktorých spracovanie máš oprávnenie, a dodrž pravidlá ochrany osobných údajov.
+- The `firestore.rules` in this repository allow reads and writes only until **May 11, 2026**. That date has passed, so Firestore requests using these rules will be denied. Do not replace them with unrestricted public access; configure rules appropriate for your project.
+- `firebase.json` rewrites every request (`"**"`) to `/404.html`. Check whether this is intentional before deploying; otherwise remove or change the rule, or existing pages may also display the 404 page.
+- The Firebase configuration in the web client identifies the project; it is not a substitute for security rules. Do not put private keys or credentials in the repository.
+- When working with student results, use only data you are authorized to process and follow applicable privacy requirements.
 
-`functions/` obsahuje zatiaľ iba východiskovú šablónu Cloud Functions; hra ju v súčasnosti nepoužíva.
+`functions/` currently contains only the initial Cloud Functions template; the game does not use it.
 
-## Východiská a licencia
+## Background and license
 
-Hru vytvoril Ján Ivičič v rámci programov [Zelená škola](https://zelenaskola.sk) a [Greenfluenceri](https://www.greenfluenceri.sk). Oficiálne materiálno-spotrebné normy sú dostupné na [stránke ministerstva](https://www.minedu.sk/materialno-spotrebne-normy-a-receptury-pre-skolske-stravovanie-revizia-2024-s-ucinnostou-od-1-9-2024/).
+The game was created by Ján Ivičič as part of the [Green School](https://zelenaskola.sk) and [Greenfluencers](https://www.greenfluenceri.sk) programs. The official material consumption standards are available on the [Ministry's website](https://www.minedu.sk/materialno-spotrebne-normy-a-receptury-pre-skolske-stravovanie-revizia-2024-s-ucinnostou-od-1-9-2024/).
 
-Zdrojový kód je zverejnený pod licenciou [MIT](LICENSE). Pri úpravách a ďalšom použití zachovaj oznámenie o autorských právach a licencii.
+The source code is published under the [MIT License](LICENSE). Preserve the copyright and license notice when adapting or redistributing it.
