@@ -68,6 +68,6 @@ firebase deploy --only hosting
 
 ## Background and license
 
-The game was created by Ján Ivičič as part of the [Green School](https://zelenaskola.sk) and [Greenfluencers](https://www.greenfluenceri.sk) programs. The official material consumption standards are available on the [Ministry's website](https://www.minedu.sk/materialno-spotrebne-normy-a-receptury-pre-skolske-stravovanie-revizia-2024-s-ucinnostou-od-1-9-2024/).
+The game was created by Ján Ivičič as part of the [Eco Schools](https://zelenaskola.sk) and [Greenfluenceri](https://www.greenfluenceri.sk) programs. The official material consumption standards are available on [the website of the Ministry of Education, Research, Development and Youth of the Slovak Republic](https://www.minedu.sk/materialno-spotrebne-normy-a-receptury-pre-skolske-stravovanie-revizia-2024-s-ucinnostou-od-1-9-2024/).
 
 The source code is published under the [MIT License](LICENSE). Preserve the copyright and license notice when adapting or redistributing it.
