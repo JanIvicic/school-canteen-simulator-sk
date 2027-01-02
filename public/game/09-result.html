@@ -8,6 +8,7 @@
     <link rel="icon" type="image/x-icon" href="../favicon.ico">
     <link rel="stylesheet" href="../style.css">
     <script src="firebase.js" type="module"></script>
+    <script src="../i18n.js"></script>
 
     <style>
         body {
@@ -153,7 +154,11 @@
         const totalNorms = norms.length;
         const passedNorms = norms.filter(n => n.passed).length;
 
-        document.getElementById("score").textContent = `Tvoj jedálniček splnil ${passedNorms} z ${totalNorms} noriem.`;
+        function renderScore() {
+            document.getElementById("score").textContent = window.CanteenI18n.t("Tvoj jedálniček splnil {passed} z {total} noriem.", { passed: passedNorms, total: totalNorms });
+        }
+        renderScore();
+        window.addEventListener("canteenlanguagechange", renderScore);
 
         if (totalNorms === passedNorms) {
             document.getElementById("result-message").textContent = "Gratulujeme! Tvoj jedálniček splnil všetky normy! Jedáleň by ho mohla uvariť.";
