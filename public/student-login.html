@@ -8,6 +8,7 @@
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="stylesheet" href="style.css">
     <script src="game/firebase.js" type="module"></script>
+    <script src="i18n.js"></script>
 
     <style>
         body {
@@ -55,16 +56,20 @@
 
     <h1>Hrať ako žiak</h1>
 
-    <p style="margin-top: -1.5vh;">Ako žiak sa do hry prihlasuj iba v prípade, že ťa na to vyzvala Tvoja škola.<br>V opačnom prípade pokračuj <a href="game/1-intro1.html">sem a začni hru</a>.</p>
+    <p style="margin-top: -1.5vh;">Ako žiak sa do hry prihlasuj iba v prípade, že ťa na to vyzvala Tvoja škola.<br>V opačnom prípade pokračuj <a href="game/01-intro1.html">sem a začni hru</a>.</p>
 
     <form id="studentForm">
         <select id="schoolSelect" required>
             <option value="" disabled>Vyber školu *</option>
             <option value="Spojená škola Svätej Rodiny" selected>Spojená škola Svätej Rodiny</option>
         </select>
-        <input type="text" id="studentName" placeholder="Meno *" required>
-        <input type="text" id="studentClass" placeholder="Trieda *" required>
+        <input type="text" id="studentName" placeholder="Meno (ak súhlasíš)">
+        <input type="text" id="studentClass" placeholder="Trieda (ak súhlasíš)">
         <input type="number" id="studentCode" placeholder="Kód (ak si dostal)">
+        <label style="max-width: 620px; line-height: 1.5;">
+            <input type="checkbox" class="consent-checkbox" id="resultConsent">
+            Súhlasím s uložením môjho mena, triedy, školy a výsledku hry na účely vyhodnotenia školou. Súhlas môžem kedykoľvek odvolať. Viac v <a href="privacy.html">zásadách ochrany osobných údajov</a>.
+        </label>
         
         <input type="submit" value="POKRAČOVAŤ">
     </form>
@@ -107,18 +112,29 @@ document.getElementById("studentForm").addEventListener("submit", function(e) {
     const trieda = this.querySelector("#studentClass").value;
     const kod = this.querySelector("#studentCode").value;
 
-    if (!meno || !trieda) {
+    const consent = document.getElementById("resultConsent").checked;
+
+    if (consent && (!meno || !trieda)) {
         alert("Vyplň povinné polia!");
         return;
     }
 
-    localStorage.setItem("studentSchool", skola);
-    localStorage.setItem("studentName", meno);
-    localStorage.setItem("studentClass", trieda);
-    localStorage.setItem("studentCode", kod);
+    ["studentSchool", "studentName", "studentClass", "studentCode", "meno"].forEach(key => localStorage.removeItem(key));
+    if (consent) {
+        localStorage.setItem("studentSchool", skola);
+        localStorage.setItem("studentName", meno);
+        localStorage.setItem("studentClass", trieda);
+        localStorage.setItem("studentCode", kod);
+        localStorage.setItem("meno", meno);
+    }
 
     // presmerovanie (placeholder)
     window.location.href = "game/01-intro1.html";
+});
+
+document.getElementById("resultConsent").addEventListener("change", function() {
+    document.getElementById("studentName").required = this.checked;
+    document.getElementById("studentClass").required = this.checked;
 });
 </script>
 
